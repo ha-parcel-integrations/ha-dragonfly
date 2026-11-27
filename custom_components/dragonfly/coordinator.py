@@ -9,7 +9,7 @@ import logging
 
 import aiohttp
 from homeassistant.config_entries import ConfigEntry
-from homeassistant.core import HomeAssistant
+from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 from homeassistant.util import dt as dt_util
@@ -143,6 +143,10 @@ class DragonflyCoordinator(DataUpdateCoordinator[list[dict]]):
         self.contents_store = ContentsStore(hass, entry.entry_id)
         self._country = country
         self.delivered: list[dict] = []
+        # id(published parcel) -> the code it was requested with: the contents
+        # store is keyed on the latter, and a response may carry another number
+        # or none at all.
+        self._parcel_codes: dict[int, str] = {}
         # tracking_code -> last successful raw payload, so a transient fetch
         # failure or a not-found blip keeps the parcel visible instead of
         # dropping its sensor. Lives for the integration's lifetime (resets
@@ -177,6 +181,15 @@ class DragonflyCoordinator(DataUpdateCoordinator[list[dict]]):
         if user_value is not None:
             parcel["contents"] = user_value
         return parcel
+
+    @callback
+    def async_reapply_contents(self) -> None:
+        """Re-read the contents store into the published parcels, without a poll."""
+        for parcel in [*(self.data or []), *self.delivered]:
+            code = self._parcel_codes.get(id(parcel), parcel.get("barcode") or "")
+            parcel["contents"] = None
+            self._apply_contents(parcel, code)
+        self.async_update_listeners()
 
     @property
     def current_tier_minutes(self) -> int | None:
@@ -315,6 +328,7 @@ class DragonflyCoordinator(DataUpdateCoordinator[list[dict]]):
             )
             for code, raw in raws_by_code.items()
         ]
+        self._parcel_codes = {id(parcel): code for code, parcel in entries}
         active = [p for _, p in entries if not p["delivered"]]
         delivered = [p for _, p in entries if p["delivered"]]
         # Rebuilt fresh from this cycle's data — a code whose payload just
