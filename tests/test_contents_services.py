@@ -318,6 +318,55 @@ async def test_untrack_parcel_drops_the_contents(hass):
     assert entry.options[CONF_PARCELS] == []
 
 
+async def _seed_stored_text(hass, entry) -> str:
+    await _call(
+        hass,
+        "update_contents",
+        {CONF_TRACKING_CODE: ACTIVE_CODE, "contents": "Running shoes"},
+    )
+    store = entry.runtime_data.coordinator.contents_store
+    await store._store.async_save(store._data_to_save())
+    return STORE_KEY % entry.entry_id
+
+
+async def test_untrack_while_not_loaded_forgets_the_contents(hass, hass_storage):
+    entry = await _setup(hass, [ACTIVE_CODE])
+    key = await _seed_stored_text(hass, entry)
+    assert hass_storage[key]["data"]["by_code"] == {ACTIVE_CODE: "Running shoes"}
+    entry.mock_state(hass, ConfigEntryState.SETUP_RETRY)
+
+    await hass.services.async_call(
+        DOMAIN, "untrack_parcel", {CONF_TRACKING_CODE: ACTIVE_CODE}, blocking=True
+    )
+    async_fire_time_changed(hass, dt_util.utcnow() + timedelta(seconds=30))
+    await hass.async_block_till_done()
+
+    assert entry.options[CONF_PARCELS] == []
+    assert hass_storage[key]["data"]["by_code"] == {}
+
+
+async def test_tracking_again_after_an_unloaded_untrack_brings_no_text_back(
+    hass, hass_storage
+):
+    entry = await _setup(hass, [ACTIVE_CODE])
+    await _seed_stored_text(hass, entry)
+    entry.mock_state(hass, ConfigEntryState.SETUP_RETRY)
+
+    await hass.services.async_call(
+        DOMAIN, "untrack_parcel", {CONF_TRACKING_CODE: ACTIVE_CODE}, blocking=True
+    )
+    async_fire_time_changed(hass, dt_util.utcnow() + timedelta(seconds=30))
+    await hass.async_block_till_done()
+    assert entry.options[CONF_PARCELS] == []
+
+    # A restart reads the file again; the old text must not be in it.
+    entry.mock_state(hass, ConfigEntryState.LOADED)
+    await entry.runtime_data.coordinator.contents_store.async_load()
+    await _call(hass, "track_parcel", {CONF_TRACKING_CODE: ACTIVE_CODE})
+
+    assert _contents(entry, ACTIVE_CODE) is None
+
+
 async def test_a_stored_value_survives_a_restart_of_the_entry(hass, hass_storage):
     entry = await _setup(hass, [ACTIVE_CODE])
     await _call(
