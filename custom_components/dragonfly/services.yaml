@@ -18,11 +18,6 @@ untrack_parcel:
       example: "INTLCMB2C000123456"
       selector:
         text:
-    contents:
-      required: false
-      example: "Running shoes"
-      selector:
-        text:
 
 update_contents:
   fields:
