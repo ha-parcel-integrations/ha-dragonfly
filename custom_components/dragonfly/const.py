@@ -11,7 +11,7 @@ DOMAIN = "dragonfly"
 class ParcelStatus(StrEnum):
     """Carrier-agnostic parcel status.
 
-    Mirrors the enum the other suite integrations (DHL, DPD, PostNL, GLS)
+    Mirrors the enum the other suite integrations
     publish on the ``status`` field of each normalised parcel, so
     cross-carrier automations and the aggregator can target
     ``status: out_for_delivery`` regardless of carrier. Listed in roughly

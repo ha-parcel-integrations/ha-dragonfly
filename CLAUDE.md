@@ -3,8 +3,7 @@
 Home Assistant custom integration for **Dragonfly Shipping**
 (dragonflyshipping.nl, an Intelcom brand) NL parcel tracking. Distributed via
 HACS; not part of HA core. Fifth carrier in the suite — same canonical shape,
-events and entity set; **bootstrapped from ha-gls** (the other account-less
-carrier), **mirror GLS when in doubt**. No DTO layer.
+events and entity set. No DTO layer.
 
 ## Shared conventions — fetch when relevant
 
@@ -47,7 +46,7 @@ This repo follows it exactly.
 - **Tracked parcels in `entry.options[CONF_PARCELS]`** as `{tracking_code}` dicts
   (dicts, not strings, so future per-parcel fields need no migration). Added three
   ways (options flow, `dragonfly.track_parcel`/`untrack_parcel` services — no
-  postal-code field, unlike GLS — and a Lovelace button). Options flow is one
+  postal-code field — and a Lovelace button). Options flow is one
   sectioned form (`parcels`/`delivered`/`history`), remove-then-add order. There
   is no polling section — see Dynamic polling below.
 - **`contents` is user text only** — the Dragonfly payload has no description of
@@ -62,9 +61,9 @@ This repo follows it exactly.
 - **Option changes apply live, no reload** — update listener calls
   `async_request_refresh()`; do NOT switch to `async_schedule_reload`. Services
   are removed on unload unconditionally (single instance — no other-hubs check
-  needed, unlike GLS).
+  needed).
 
-## Coordinator behaviour (mirror GLS, adapted)
+## Coordinator behaviour
 
 **Dynamic, status-driven polling is unconditional — no config option.** No
 `refresh_interval` anywhere in `const.py`/`config_flow.py`; the coordinator
@@ -96,8 +95,8 @@ extra request (it ships in the same response).
 `sensor` (incoming summary + per-parcel + next_delivery + delivered_parcels +
 diagnostic `last_update`), `button` (refresh), `calendar` (deliveries, read-only,
 enabled by default), device triggers. **No pickup-point sensors** — Dragonfly has
-no parcel-shop network, so `at_pickup_point` never occurs and GLS's
-`en_route_to_pickup_point` / `awaiting_pickup` sensors were dropped. `pickup` is
+no parcel-shop network, so `at_pickup_point` never occurs and the
+`en_route_to_pickup_point` / `awaiting_pickup` sensors are left out. `pickup` is
 a constant `False` (a `last_mile_pickup` task is a driver collecting from the
 sender, not a pickup point).
 
