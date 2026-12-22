@@ -15,6 +15,7 @@ from custom_components.dragonfly.const import (
     CONF_DELIVERED_FILTER_AMOUNT,
     CONF_DELIVERED_FILTER_TYPE,
     CONF_PARCELS,
+    CONF_SEEN_DELIVERED,
     CONF_TRACKING_CODE,
     DOMAIN,
     HOT_INTERVAL_MINUTES,
@@ -719,6 +720,65 @@ async def test_delivered_code_forgotten_when_untracked(hass):
     hass.config_entries.async_update_entry(entry, options={CONF_PARCELS: []})
     await coordinator._async_update_data()
     assert coordinator.delivered_codes == set()
+
+
+async def test_delivered_code_is_flagged_in_the_options(hass):
+    entry = _entry_with(
+        [
+            {CONF_TRACKING_CODE: "INTLCMB2C000999999"},
+            {CONF_TRACKING_CODE: "INTLCMB2C000123456"},
+        ]
+    )
+    entry.add_to_hass(hass)
+    client = AsyncMock()
+    client.async_get_parcel.side_effect = lambda code: (
+        active_sample() if code == "INTLCMB2C000999999" else delivered_sample()
+    )
+    coordinator = DragonflyCoordinator(hass, client, entry, country="NL")
+
+    await coordinator._async_update_data()
+
+    assert entry.options[CONF_PARCELS] == [
+        {CONF_TRACKING_CODE: "INTLCMB2C000999999"},
+        {CONF_TRACKING_CODE: "INTLCMB2C000123456", CONF_SEEN_DELIVERED: True},
+    ]
+
+
+async def test_forgotten_delivered_code_is_untracked(hass):
+    """A code seen delivered that Dragonfly no longer knows leaves the list (#15)."""
+    entry = _entry_with(
+        [
+            {CONF_TRACKING_CODE: "INTLCMB2C000999999"},
+            {CONF_TRACKING_CODE: "INTLCMB2C000123456", CONF_SEEN_DELIVERED: True},
+        ]
+    )
+    entry.add_to_hass(hass)
+    client = AsyncMock()
+    client.async_get_parcel.side_effect = lambda code: (
+        active_sample() if code == "INTLCMB2C000999999" else None
+    )
+    coordinator = DragonflyCoordinator(hass, client, entry, country="NL")
+    coordinator.contents_store.async_set("INTLCMB2C000123456", "Shoes")
+
+    data = await coordinator._async_update_data()
+
+    assert [p["barcode"] for p in data] == ["INTLCMB2C000999999"]
+    assert coordinator.delivered == []
+    assert entry.options[CONF_PARCELS] == [{CONF_TRACKING_CODE: "INTLCMB2C000999999"}]
+    assert coordinator.contents_store.get("INTLCMB2C000123456") is None
+
+
+async def test_unknown_code_never_seen_delivered_stays_tracked(hass):
+    entry = _entry_with([{CONF_TRACKING_CODE: "INTLCMB2C000123456"}])
+    entry.add_to_hass(hass)
+    client = AsyncMock()
+    client.async_get_parcel.return_value = None
+    coordinator = DragonflyCoordinator(hass, client, entry, country="NL")
+
+    data = await coordinator._async_update_data()
+
+    assert data[0]["status"] == ParcelStatus.UNKNOWN
+    assert entry.options[CONF_PARCELS] == [{CONF_TRACKING_CODE: "INTLCMB2C000123456"}]
 
 
 async def test_update_uses_the_coordinator_country(hass):

@@ -116,6 +116,10 @@ COUNTRIES: dict[str, CountryConfig] = {
 CONF_PARCELS = "parcels"
 CONF_CONTENTS = "contents"
 CONF_TRACKING_CODE = "tracking_code"
+# Set on a tracked parcel once it was seen delivered. Dragonfly forgets a code
+# months after delivery and then answers not_found, as it does for a code that
+# was never scanned: only this flag tells the two apart after a restart.
+CONF_SEEN_DELIVERED = "seen_delivered"
 
 # Delivered-parcels retention: keep delivered parcels visible for the last N
 # days, or keep only the N most recent — mirrors the other suite carriers.

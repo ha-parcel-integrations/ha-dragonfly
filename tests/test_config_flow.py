@@ -12,6 +12,7 @@ from custom_components.dragonfly.const import (
     CONF_DELIVERED_FILTER_TYPE,
     CONF_INCLUDE_HISTORY,
     CONF_PARCELS,
+    CONF_SEEN_DELIVERED,
     CONF_TRACKING_CODE,
     DOMAIN,
 )
@@ -125,6 +126,20 @@ async def test_options_parcel_list_can_be_cleared(hass):
     )
     assert result["type"] == "create_entry"
     assert result["data"][CONF_PARCELS] == []
+
+
+async def test_options_parcel_list_keeps_the_seen_delivered_flag(hass):
+    delivered = {CONF_TRACKING_CODE: "EXAMPLE111111", CONF_SEEN_DELIVERED: True}
+    entry = MockConfigEntry(domain=DOMAIN, options={CONF_PARCELS: [delivered]})
+    entry.add_to_hass(hass)
+    result = await _open_options_step(hass, entry, "parcels")
+    result = await hass.config_entries.options.async_configure(
+        result["flow_id"], {"tracking_codes": ["EXAMPLE111111", "example222222"]}
+    )
+    assert result["data"][CONF_PARCELS] == [
+        delivered,
+        {CONF_TRACKING_CODE: "EXAMPLE222222"},
+    ]
 
 
 async def test_options_settings_preserve_parcel_list(hass):

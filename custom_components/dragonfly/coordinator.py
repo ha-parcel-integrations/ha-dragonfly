@@ -18,6 +18,7 @@ from .api import DragonflyApiClient, DragonflyApiError
 from .const import (
     CONF_INCLUDE_HISTORY,
     CONF_PARCELS,
+    CONF_SEEN_DELIVERED,
     CONF_TRACKING_CODE,
     DEFAULT_INCLUDE_HISTORY,
     DOMAIN,
@@ -230,6 +231,39 @@ class DragonflyCoordinator(DataUpdateCoordinator[list[dict]]):
             if item.get(CONF_TRACKING_CODE)
         ]
 
+    def _seen_delivered(self) -> set[str]:
+        """Return the tracked codes flagged as seen delivered."""
+        return {
+            item[CONF_TRACKING_CODE]
+            for item in self.config_entry.options.get(CONF_PARCELS, [])
+            if item.get(CONF_TRACKING_CODE) and item.get(CONF_SEEN_DELIVERED)
+        }
+
+    def _update_tracked(self, forgotten: list[str]) -> None:
+        """Flag newly delivered codes and drop the ones Dragonfly forgot."""
+        current = self.config_entry.options.get(CONF_PARCELS, [])
+        parcels: list[dict] = []
+        changed = False
+        for item in current:
+            code = item.get(CONF_TRACKING_CODE)
+            if code in forgotten:
+                _LOGGER.info(
+                    "Dragonfly no longer knows delivered parcel %s; untracking it",
+                    code,
+                )
+                self.contents_store.async_set(code, None)
+                changed = True
+                continue
+            if code in self._delivered_codes and not item.get(CONF_SEEN_DELIVERED):
+                item = {**item, CONF_SEEN_DELIVERED: True}
+                changed = True
+            parcels.append(item)
+        if changed:
+            self.hass.config_entries.async_update_entry(
+                self.config_entry,
+                options={**self.config_entry.options, CONF_PARCELS: parcels},
+            )
+
     @property
     def _include_history(self) -> bool:
         """Whether the opt-in per-parcel history option is enabled."""
@@ -281,6 +315,8 @@ class DragonflyCoordinator(DataUpdateCoordinator[list[dict]]):
             return_exceptions=True,
         )
 
+        seen_delivered = self._seen_delivered()
+        forgotten: list[str] = []
         raws_by_code: dict[str, dict] = {}
         errors = 0
         for code, result in zip(codes_to_fetch, results, strict=True):
@@ -292,6 +328,10 @@ class DragonflyCoordinator(DataUpdateCoordinator[list[dict]]):
                 cached = self._raw_cache.get(code)
                 if cached is not None:
                     raws_by_code[code] = cached
+                continue
+
+            if result is None and code in seen_delivered:
+                forgotten.append(code)
                 continue
 
             if result is None:
@@ -342,6 +382,7 @@ class DragonflyCoordinator(DataUpdateCoordinator[list[dict]]):
         # somehow un-delivers (should not happen, but the fetch list must
         # never permanently drop a code) rejoins it automatically.
         self._delivered_codes = {code for code, p in entries if p["delivered"]}
+        self._update_tracked(forgotten)
 
         delivered_sorted = sort_parcels_by_ts(
             delivered, "delivered_at", descending=True

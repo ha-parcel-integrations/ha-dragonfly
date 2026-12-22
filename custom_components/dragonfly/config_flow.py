@@ -154,11 +154,19 @@ class DragonflyOptionsFlowHandler(OptionsFlow):
             if any(not valid_tracking_code(code) for code in codes):
                 errors["base"] = "invalid_tracking_code"
             else:
+                # Keep a kept code's own dict, so its seen-delivered flag survives.
+                by_code = {
+                    parcel[CONF_TRACKING_CODE]: parcel
+                    for parcel in _current_parcels(self.config_entry)
+                }
                 return self.async_create_entry(
                     title="",
                     data={
                         **self.config_entry.options,
-                        CONF_PARCELS: [{CONF_TRACKING_CODE: code} for code in codes],
+                        CONF_PARCELS: [
+                            by_code.get(code, {CONF_TRACKING_CODE: code})
+                            for code in codes
+                        ],
                     },
                 )
 

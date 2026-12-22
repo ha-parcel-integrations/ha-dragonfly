@@ -78,6 +78,14 @@ options list, sensor and retention window via its cached payload — only the
 request stops). See `ha-carrier-template`'s coordinator for the canonical
 shape this mirrors.
 
+**A forgotten delivered code is untracked** (#15): Dragonfly drops a code
+months after delivery and answers `not_found` (404), the same answer a
+never-scanned code gets. The coordinator writes `seen_delivered: true` onto the
+parcel's options dict once it sees it delivered; a flagged code that answers
+`not_found` is removed from `CONF_PARCELS` (and its contents cleared). Nothing
+else is persisted — no payload cache on disk, by the maintainer's choice. The
+options flow keeps a kept code's own dict so the flag survives an edit.
+
 Concurrent per-parcel `asyncio.gather`; **`_raw_cache`** keyed on tracking code so
 a transient error or an unknown-code blip keeps the last good payload, and a
 first-ever unknown code yields a pending placeholder (status `unknown`) rather
