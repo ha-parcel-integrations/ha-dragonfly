@@ -14,11 +14,15 @@ async def test_diagnostics_redacts_and_counts(hass):
             "sender": "ACME",
             "contents": "Running shoes",
             "status": "out_for_delivery",
-            "raw": {
-                "tracking_id": "INTLCM123456",
-                "driver_name": "Piet",
-                "package_location": {"address": {"city": "Rotterdam"}},
-            },
+            "extra": {"eta": "2026-04-29T13:00:00Z"},
+        }
+    ]
+    entry.runtime_data.coordinator.payloads = [
+        {
+            "tracking_id": "INTLCM123456",
+            "driver_name": "Piet",
+            "package_location": {"address": {"city": "Rotterdam"}},
+            "is_green_task": False,
         }
     ]
     entry.runtime_data.coordinator.delivered = []
@@ -35,7 +39,14 @@ async def test_diagnostics_redacts_and_counts(hass):
     assert result["entry_options"]["parcels"][0]["tracking_code"] == "**REDACTED**"
     assert result["incoming"][0]["barcode"] == "**REDACTED**"
     assert result["incoming"][0]["contents"] == "**REDACTED**"
-    assert result["incoming"][0]["raw"]["driver_name"] == "**REDACTED**"
-    assert result["incoming"][0]["raw"]["package_location"] == "**REDACTED**"
+    # the full response, not just the published selection, is in the download
+    assert result["payloads"] == [
+        {
+            "tracking_id": "**REDACTED**",
+            "driver_name": "**REDACTED**",
+            "package_location": "**REDACTED**",
+            "is_green_task": False,
+        }
+    ]
     # non-PII fields survive
     assert result["incoming"][0]["status"] == "out_for_delivery"

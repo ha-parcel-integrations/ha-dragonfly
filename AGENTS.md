@@ -98,6 +98,18 @@ the diagnostic sensor exists to reveal that). Four change events
 (terminal hop → only `_delivered`). History is opt-in, default off, and costs no
 extra request (it ships in the same response).
 
+## `extra` is an allowlist
+
+`extra` replaces the suite's `raw`: flat, and only what the parcel contract has
+no field for. `extra_fields.py` places every known response field in
+`EXTRA_FIELDS` or `WITHHELD_FIELDS`. A field is published only when it is about
+the parcel or its delivery, not personal, and useful in an automation. A field
+other carriers have too gets the shared name; one only Dragonfly has keeps its
+own in snake_case, with its value untouched. Empty fields are left out. One in
+neither set is logged once, by name only. Placing a field means changing the
+set and its row in `docs/api-fields.md`; a test compares the two. The
+coordinator keeps the full responses (`payloads`) for diagnostics.
+
 ## Entities
 
 `sensor` (incoming summary + per-parcel + next_delivery + delivered_parcels +

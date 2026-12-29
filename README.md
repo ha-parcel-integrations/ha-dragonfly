@@ -141,6 +141,8 @@ The `status` field is the carrier-agnostic enum shared by the whole integration 
 
 The carrier's own human-readable Dutch text is always available as `raw_status`.
 
+The `extra` attribute holds the few other fields Dragonfly sends that can be useful, such as its live estimate; [API fields](docs/api-fields.md) lists every field and what we do with it.
+
 ## Events
 
 The integration fires these on the event bus (also available as device triggers on the Dragonfly device):

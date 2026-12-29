@@ -28,6 +28,7 @@ from .const import (
     HISTORY_MAX_EVENTS,
     ParcelStatus,
 )
+from .extra_fields import build_extra
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -339,7 +340,7 @@ def is_pickup(
 def normalize_parcel(
     raw: dict, *, include_history: bool = False, country: str = DEFAULT_COUNTRY
 ) -> dict:
-    """Return a carrier-agnostic parcel dict with the original payload under ``raw``.
+    """Return a carrier-agnostic parcel dict, with other carrier fields in ``extra``.
 
     The expected delivery window is ``public_eta.from``/``public_eta.to``,
     falling back to the top-level ``eta``/``buffered_eta`` pair — surfaced
@@ -409,7 +410,7 @@ def normalize_parcel(
             if include_history
             else None
         ),
-        "raw": raw,
+        "extra": build_extra(raw),
     }
 
 

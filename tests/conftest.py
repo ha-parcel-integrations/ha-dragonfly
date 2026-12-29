@@ -5,7 +5,7 @@ import sys
 import pytest
 from pytest_homeassistant_custom_component.plugins import hass  # noqa: F401
 
-from custom_components.dragonfly import parcels
+from custom_components.dragonfly import extra_fields, parcels
 
 
 @pytest.fixture(autouse=True)
@@ -23,6 +23,7 @@ def reset_one_shot_warnings():
     depend on test order.
     """
     parcels._unmapped_steps_logged.clear()
+    extra_fields._unknown_fields_logged.clear()
 
 
 if sys.platform == "win32":

@@ -31,6 +31,7 @@ from .const import (
     ParcelStatus,
 )
 from .contents import ContentsStore
+from .extra_fields import warn_unknown_fields
 from .parcels import apply_delivered_filter, normalize_parcel, sort_parcels_by_ts
 
 _LOGGER = logging.getLogger(__name__)
@@ -181,6 +182,11 @@ class DragonflyCoordinator(DataUpdateCoordinator[list[dict]]):
         # diagnostics; ``None`` before the first refresh and whenever polling
         # is fully suspended (nothing tracked, or everything delivered).
         self._current_tier_minutes: int | None = None
+
+    @property
+    def payloads(self) -> list[dict]:
+        """Return the full responses, for diagnostics only: ``extra`` is a selection."""
+        return list(self._raw_cache.values())
 
     def _apply_contents(self, parcel: dict, code: object) -> dict:
         """Put the user's own contents text over the carrier's, when there is one."""
@@ -361,6 +367,7 @@ class DragonflyCoordinator(DataUpdateCoordinator[list[dict]]):
             # The response's own tracking_id can be missing on edge payloads;
             # fall back to the code we asked for so the sensor keeps its key.
             result.setdefault("tracking_id", code)
+            warn_unknown_fields(result)
             self._raw_cache[code] = result
             raws_by_code[code] = result
 

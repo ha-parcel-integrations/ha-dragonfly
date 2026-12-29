@@ -58,4 +58,6 @@ async def async_get_config_entry_diagnostics(
         },
         "incoming": async_redact_data(coordinator.data or [], TO_REDACT),
         "delivered": async_redact_data(coordinator.delivered or [], TO_REDACT),
+        # The published ``extra`` is a selection; these are the full responses.
+        "payloads": async_redact_data(coordinator.payloads, TO_REDACT),
     }
