@@ -2,7 +2,7 @@
 
 Home Assistant custom integration for **Dragonfly Shipping**
 (dragonflyshipping.nl, an Intelcom brand) NL parcel tracking. Distributed via
-HACS; not part of HA core. Fifth carrier in the suite — same canonical shape,
+the Marketplace; not part of HA core. Fifth carrier in the suite — same canonical shape,
 events and entity set. No DTO layer.
 
 ## Shared conventions — fetch when relevant
