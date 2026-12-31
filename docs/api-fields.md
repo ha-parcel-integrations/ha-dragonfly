@@ -29,6 +29,13 @@ A type is *not confirmed* until we have seen the field in a real response.
 | `driver` | not confirmed | – | – | Personal |
 | `driver_name` | string | – | – | Personal |
 | `is_green_task` | boolean | – | – | Its meaning is not known |
+| `allow_cancel` | not confirmed | – | – | Not needed so far |
+| `allow_reschedule` | not confirmed | – | – | Not needed so far |
+| `can_cancel` | not confirmed | – | – | Not needed so far |
+| `can_reschedule` | not confirmed | – | – | Not needed so far |
+| `service_type` | not confirmed | – | – | Not needed so far |
+| `subsidiary` | not confirmed | – | – | Not needed so far |
+| `version` | not confirmed | – | – | Not needed so far |
 
 ## `last_status`
 
@@ -48,6 +55,17 @@ An object: the parcel's current status.
 | `last_status.status` | not confirmed | – | – | Not needed so far |
 | `last_status.statusCode` | not confirmed | – | – | Not needed so far |
 | `last_status.package_location` | object | – | `raw_status` | Personal: the delivery address |
+| `last_status.canCancel` | not confirmed | – | – | Not needed so far |
+| `last_status.canReschedule` | not confirmed | – | – | Not needed so far |
+| `last_status.client` | not confirmed | – | – | Personal |
+| `last_status.driver` | not confirmed | – | – | Personal |
+| `last_status.dropoff` | not confirmed | – | – | Not needed so far |
+| `last_status.etaBuffer` | not confirmed | – | – | Not needed so far |
+| `last_status.freqCap` | not confirmed | – | – | Not needed so far |
+| `last_status.hidden` | not confirmed | – | – | Not needed so far |
+| `last_status.label` | not confirmed | – | – | Not needed so far |
+| `last_status.liveEtaBuffer` | not confirmed | – | – | Not needed so far |
+| `last_status.lottie` | not confirmed | – | – | Not needed so far |
 
 ## `status_list`
 
@@ -69,3 +87,14 @@ attribute.
 | `status_list.status` | not confirmed | – | – | Not needed so far |
 | `status_list.statusCode` | not confirmed | – | – | Not needed so far |
 | `status_list.task_type` | not confirmed | – | – | Not needed so far |
+| `status_list.canCancel` | not confirmed | – | – | Not needed so far |
+| `status_list.canReschedule` | not confirmed | – | – | Not needed so far |
+| `status_list.client` | not confirmed | – | – | Personal |
+| `status_list.driver` | not confirmed | – | – | Personal |
+| `status_list.dropoff` | not confirmed | – | – | Not needed so far |
+| `status_list.etaBuffer` | not confirmed | – | – | Not needed so far |
+| `status_list.freqCap` | not confirmed | – | – | Not needed so far |
+| `status_list.hidden` | not confirmed | – | – | Not needed so far |
+| `status_list.label` | not confirmed | – | – | Not needed so far |
+| `status_list.liveEtaBuffer` | not confirmed | – | – | Not needed so far |
+| `status_list.lottie` | not confirmed | – | – | Not needed so far |

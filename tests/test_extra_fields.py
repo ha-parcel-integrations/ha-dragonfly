@@ -56,6 +56,42 @@ def test_known_payloads_log_nothing(caplog):
     assert not caplog.records
 
 
+def test_fields_of_a_full_response_are_known_and_withheld(caplog):
+    """The field names a real 3.0.0 installation reported (#17)."""
+    top = (
+        "allow_cancel",
+        "allow_reschedule",
+        "can_cancel",
+        "can_reschedule",
+        "service_type",
+        "subsidiary",
+        "version",
+    )
+    status = (
+        "canCancel",
+        "canReschedule",
+        "client",
+        "driver",
+        "dropoff",
+        "etaBuffer",
+        "freqCap",
+        "hidden",
+        "label",
+        "liveEtaBuffer",
+        "lottie",
+    )
+    raw = active_sample()
+    expected = build_extra(raw)
+    raw.update(dict.fromkeys(top, "x"))
+    for entry in (raw["last_status"], *raw["status_list"]):
+        entry.update(dict.fromkeys(status, "x"))
+
+    warn_unknown_fields(raw)
+
+    assert not caplog.records
+    assert build_extra(raw) == expected
+
+
 def test_unknown_fields_are_logged_once_by_name_only(caplog):
     raw = active_sample()
     raw["door_code"] = "secret-1"

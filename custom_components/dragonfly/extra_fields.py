@@ -37,10 +37,21 @@ EXTRA_FIELDS = {
 # ``last_status`` and the ``status_list`` entries are the same kind of object.
 _STATUS_FIELDS = frozenset(
     {
+        "canCancel",
+        "canReschedule",
+        "client",
+        "driver",
+        "dropoff",
+        "etaBuffer",
         "etaType",
+        "freqCap",
+        "hidden",
         "isDelivered",
+        "label",
         "labels",
+        "liveEtaBuffer",
         "longLabel",
+        "lottie",
         "package_location",
         "shortLabel",
         "showEta",
@@ -55,7 +66,11 @@ _STATUS_FIELDS = frozenset(
 WITHHELD_FIELDS = (
     frozenset(
         {
+            "allow_cancel",
+            "allow_reschedule",
             "buffered_eta",
+            "can_cancel",
+            "can_reschedule",
             "client",
             "client_code",
             "driver",
@@ -63,7 +78,10 @@ WITHHELD_FIELDS = (
             "is_green_task",
             "package_location",
             "public_eta",
+            "service_type",
+            "subsidiary",
             "tracking_id",
+            "version",
         }
     )
     | {f"last_status.{field}" for field in _STATUS_FIELDS}
